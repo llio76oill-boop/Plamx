@@ -1,9 +1,23 @@
+import { PalmXNavbar } from "@/components/PalmXNavbar";
+import { HeroSection } from "@/components/HeroSection";
+import { TrustSection } from "@/components/TrustSection";
+import { PortfolioSection } from "@/components/PortfolioSection";
+import { GatewaySection } from "@/components/GatewaySection";
+import { TradeSection } from "@/components/TradeSection";
+import { FaqSection } from "@/components/FaqSection";
+import { OkxFooter } from "@/components/OkxFooter";
+
 export default function Home() {
   return (
-    <main className="flex min-h-screen items-center justify-center">
-      <p className="text-muted-foreground">
-        Clone target not yet built. Run <code className="font-mono text-foreground">/clone-website</code> to start.
-      </p>
+    <main className="bg-black text-white">
+      <PalmXNavbar />
+      <HeroSection />
+      <TrustSection />
+      <PortfolioSection />
+      <GatewaySection />
+      <TradeSection />
+      <FaqSection />
+      <OkxFooter />
     </main>
   );
 }
