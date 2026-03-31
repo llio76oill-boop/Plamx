@@ -298,3 +298,165 @@ Comprehensive rebranding of the OKX website clone to **PalmX**, with full Arabic
 - **Styling**: TailwindCSS v4, `tw-animate-css`, shadcn/ui.
 - **i18n approach**: Custom context-based (no external library). `as const` object with `TranslationKey` type ensures type-safety across all `t.key` usages.
 - **TypeScript**: Zero errors (`npx tsc --noEmit` passes cleanly).
+
+---
+
+## [2026-03-31] v3.0 — Admin Control Panel + KYC System + Dynamic Asset Management
+
+### Overview
+Full back-office admin panel built from scratch. Global React Context store replaces all static mock data. 7 admin pages added. Multi-step KYC user flow. 32 new i18n keys.
+
+### What Was Built
+
+#### Global Store (`src/lib/store.tsx`)
+- React Context (`StoreProvider`) wraps the entire app via `src/app/layout.tsx`
+- 20 live crypto assets with full metadata (price, volume, change, networks, fees, rank)
+- 12 trading pairs (BTC/USDT, ETH/USDT, SOL/USDT, IQD-denominated pairs, etc.)
+- 10 seed user records with KYC status, account status, balance, and document info
+- Full CRUD: `addAsset`, `updateAsset`, `removeAsset`, `addPair`, `updatePair`, `removePair`
+- KYC actions: `updateUser`, `approveKyc`, `rejectKyc`, `requestResubmission`
+
+#### Admin Pages (`src/app/admin/`)
+| Page | Description |
+|------|-------------|
+| `layout.tsx` | Protected sidebar (auth guard via localStorage), 6 nav items, sign-out |
+| `login/page.tsx` | Credentials gate — `admin` / `palmx2026`, persists to `palmx-admin-auth` |
+| `dashboard/page.tsx` | Stats cards (users, volume, KYC queue, revenue), live asset ticker, quick actions |
+| `users/page.tsx` | User table — search, KYC filter, status filter — edit modal, suspend/ban actions |
+| `kyc/page.tsx` | KYC review queue — approve / reject / request-resubmission, document preview, tier |
+| `assets/page.tsx` | Asset grid — status toggle, 15-field add/edit modal, remove with confirm |
+| `pairs/page.tsx` | Trading pairs table — enable/disable toggle, add/edit/remove |
+
+#### KYC User Flow (`src/app/kyc/page.tsx`)
+- 4-step guided flow: Personal Info → Document Upload → Selfie → Review & Submit
+- Animated progress bar, per-step indicators, form validation, success screen
+
+#### i18n Extensions
+- 32 new KYC keys added to EN + AR in `src/lib/i18n.ts`
+
+#### Dynamic Pages Updated
+- `src/app/markets/page.tsx` — now reads from store; reflects admin changes instantly
+- `src/app/wallet/page.tsx` — dynamic balances from store assets
+
+### TypeScript
+**0 errors** confirmed after final check.
+
+---
+
+## [2026-03-31] v3.1 — Fiat On-Ramp: Bank Card Management Module (30 Countries, 300 Banks)
+
+### Overview
+Complete relational fiat on-ramp infrastructure: country → bank → card type hierarchy, admin management UI, and user-facing card management.
+
+### What Was Built
+
+#### Bank Database (`src/lib/bank-data.ts`)
+- **30 countries**: 22 Arab League + 8 global high-volume markets
+  - Arab: Iraq, Saudi Arabia, UAE, Egypt, Kuwait, Qatar, Jordan, Morocco, Algeria, Lebanon, Syria, Libya, Tunisia, Sudan, Oman, Bahrain, Palestine, Somalia, Yemen, Mauritania, Djibouti, Comoros
+  - Global: USA, UK, Brazil, Nigeria, Turkey, Vietnam, South Africa, India
+- **~300 banks** — 10 per country — generated via `mkBanks()` factory with realistic local bank names
+- Payment gateways: `tap` (Gulf/MENA), `fawry` (Egypt), `paystack` (Nigeria/South Africa), `stripe` (US/UK), `checkout` (global), `local` (restricted markets)
+- Typed enums: `BankStatus`, `CountryStatus`, `CountryRegion`, `GatewayType`, `CardType`
+- Export: `DEFAULT_COUNTRIES`, `Bank`, `SupportedCountry`
+
+#### Store Extensions (`src/lib/store.tsx`)
+- `countries: SupportedCountry[]` state (initialized to `DEFAULT_COUNTRIES`)
+- New CRUD: `addCountry`, `updateCountry`, `removeCountry`, `addBank`, `updateBank`, `removeBank`
+- Re-exports all bank types
+
+#### Admin Bank Management (`src/app/admin/banks/page.tsx`)
+- 3 stat cards (Arab / Global / Total banks)
+- Country accordion with search + region filter
+- Per-country: flag, EN/AR name, ISO code, currency, region, gateway, bank count, status, actions
+- Expandable bank table: name, SWIFT, card type badges, gateway, status, edit/suspend/remove
+- Country add/edit modal + Bank add/edit modal + Confirm-delete modal with cascade warning
+- Toast notifications
+
+#### User Card Management (`src/app/wallet/cards/page.tsx`)
+- Visual card grid with gradient previews per card type
+- 2-step add-card modal: Country → Bank → Card Type → Card Details → Live Preview
+- Card number auto-formatting, name auto-uppercase, live preview during input
+- Remove with confirmation; security badge (AES-256 / CVV not stored)
+
+#### i18n & Navigation
+- 30 new bank/card keys added to EN + AR
+- `CreditCard` (lucide-react) nav item added to admin sidebar
+
+### TypeScript
+**0 errors** confirmed.
+
+---
+
+## [2026-03-31] v4.0 — Telegram Trading Bot (@plamxbot) — Arabic Native, Solana Non-Custodial
+
+### Overview
+Full-featured Telegram trading bot with Arabic-native UI, inline keyboards, Solana DEX integration via Jupiter aggregator, non-custodial Phantom/Solflare wallet connect, profit-only fee model, and admin kill-switch.
+
+### Architecture
+- **Language**: Arabic-native inline keyboards — no English required
+- **Protocol**: Telegram Bot API webhooks; `x-telegram-bot-api-secret-token` validation
+- **Blockchain**: Solana Mainnet-Beta
+- **DEX Routing**: Jupiter Aggregator v6 → Raydium / Orca (best price auto-routing)
+- **Wallet model**: **Non-custodial** — private keys NEVER stored; Phantom/Solflare deep-link only
+- **Fee model**: 5–10% of net profit only · zero fee on losses
+- **Kill-switch**: `BOT_PAUSED` flag, toggleable from admin dashboard in real time
+
+### Files Created
+
+#### `src/lib/telegram/types.ts`
+- Telegram API types: `TelegramUser`, `TelegramMessage`, `TelegramCallbackQuery`, `TelegramUpdate`, `InlineKeyboardMarkup`
+- Bot domain types: `AccountMode`, `BotUserSession`, `BotMenuState`, `BotTrade`, `TokenRiskCheck`, `FeeConfig`, `BotStats`
+- `BotUserSession`: telegramId, palmxUserId (OAuth), walletAddress (public key only), accountMode, demoBalance ($10k virtual), menuState
+- `BotTrade`: full record — tokenAddress, direction, entryPrice, currentPrice, stopLoss, takeProfit, txSignature, dex, realizedPnl, feePaid, riskCheck
+
+#### `src/lib/telegram/solana.ts`
+- `getTokenPrice` — Jupiter `/v6/price`
+- `checkTokenRisk` — mint authority, liquidity lock, scam flag, risk score 0–100
+- `getBestSwapQuote` — Jupiter `/v6/quote` with 0.5% max slippage; detects Raydium vs Orca
+- `buildSwapTransaction` — returns base64 unsigned tx; user signs in their wallet app
+- `calculateProfitFee` — fee only if grossProfit > 0
+- `SOLANA_TOKENS` — SOL, USDC, USDT, RAY, ORCA, BONK, WIF, JUP mainnet addresses
+
+#### `src/lib/telegram/bot-handler.ts`
+- Telegram API wrappers: `sendMessage`, `editMessage`, `answerCallbackQuery`, `registerWebhook`
+- In-memory session store (`Map<number, BotUserSession>`), trade store (`Map<string, BotTrade>`)
+- Kill-switch: `setBotPaused` / `isBotPaused` — checked on every incoming update
+- Arabic inline keyboards: account-select, main-menu, trade-spot (token grid), trade-action (Buy/Sell/TP-SL), wallet-connect (Phantom + Solflare deep-links), open-trades, auto-trading, settings, order-history
+- Commands: `/start`, `/menu`, `/help`, `/balance`, `/trades`
+
+#### API Routes
+| Route | Method | Purpose |
+|-------|--------|---------|
+| `/api/telegram/webhook` | POST | Receives all bot updates; secret-header validated |
+| `/api/telegram/webhook` | GET | Returns bot info (setup verification) |
+| `/api/telegram/register-webhook` | POST | Admin endpoint to register/update webhook URL |
+| `/api/telegram/bot-control` | POST | Admin kill-switch (pause/resume), protected by `ADMIN_API_SECRET` |
+| `/api/telegram/bot-control` | GET | Read current pause state |
+
+#### Admin Bot Monitor (`src/app/admin/bot/page.tsx`)
+- 4 stat cards: Total Bot Users, Open Trades, Fees Collected, Bot Status
+- **Kill-Switch** with confirmation dialog; bot-paused banner
+- **Fee Config panel**: 5–10% slider, treasury wallet with copy button
+- **Quick Stats**: 24h volume, fees, top trader, profitability %, top token, top DEX
+- **Connection Status**: Webhook, Solana RPC, Jupiter, Raydium, Orca
+- **Bot Users table**: telegramId, username, mode, wallet, open trades, volume, fees, last active, suspend action
+- **Recent Trades feed**: symbol, direction, size, P&L, fee, DEX, status, time
+
+#### Store Extension (`src/lib/store.tsx`)
+- `botPaused: boolean` state added
+- `toggleBotKillSwitch()` action added
+
+#### Environment (`/.env.local.example`)
+- Documents all required env vars: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `BOT_FEE_PERCENT`, `BOT_MAX_TRADE_SIZE_USD`, `BOT_TREASURY_WALLET`, `ADMIN_API_SECRET`, `JUPITER_API_BASE_URL`, `NEXT_PUBLIC_SOLANA_RPC_URL`, `PHANTOM_DAPP_ENCRYPTION_PUBLIC_KEY`
+
+#### Admin Nav
+- "Bot Monitor" (`Bot` icon) added to admin sidebar — 7 nav items total
+
+### Security
+- Bot token in `TELEGRAM_BOT_TOKEN` env var only — never committed
+- Webhook validated via `x-telegram-bot-api-secret-token` on every request
+- Admin endpoints protected by `ADMIN_API_SECRET`
+- Non-custodial: only public key stored; tx signing done in user's wallet app
+
+### TypeScript
+**0 errors** confirmed after final check.

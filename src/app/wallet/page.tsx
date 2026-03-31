@@ -5,15 +5,17 @@ import { Copy, Check, ArrowUpRight, ArrowDownLeft, ArrowLeftRight, X } from "luc
 import { PalmXNavbar } from "@/components/PalmXNavbar";
 import { OkxFooter } from "@/components/OkxFooter";
 import { useLanguage } from "@/components/LanguageProvider";
+import { usePalmXStore } from "@/lib/store";
 
-const ASSETS = [
-  { symbol: "BTC",  name: "Bitcoin",       balance: "0.24831000", usd: "$23,948.12", logo: "#f7931a" },
-  { symbol: "ETH",  name: "Ethereum",      balance: "4.18200000", usd: "$13,551.63", logo: "#627eea" },
-  { symbol: "USDT", name: "Tether",        balance: "5,241.83",   usd: "$5,241.83",  logo: "#26a17b" },
-  { symbol: "SOL",  name: "Solana",        balance: "18.50000000",usd: "$3,310.02",  logo: "#9945ff" },
-  { symbol: "BNB",  name: "BNB",           balance: "3.00000000", usd: "$1,803.90",  logo: "#f0b90b" },
-  { symbol: "IQD",  name: "Iraqi Dinar",   balance: "5,000,000",  usd: "$3,813.00",  logo: "#009900" },
-];
+// Mock user balances per symbol (in real app, fetched from user account API)
+const MOCK_BALANCES: Record<string, { balance: string; usd: string }> = {
+  BTC:  { balance: "0.24831000", usd: "$23,948.12" },
+  ETH:  { balance: "4.18200000", usd: "$13,551.63" },
+  USDT: { balance: "5,241.83",   usd: "$5,241.83" },
+  SOL:  { balance: "18.50000000",usd: "$3,310.02" },
+  BNB:  { balance: "3.00000000", usd: "$1,803.90" },
+  IQD:  { balance: "5,000,000",  usd: "$3,813.00" },
+};
 
 const TX_HISTORY = [
   { type: "Deposit",  asset: "BTC",  amount: "+0.05 BTC",   usd: "+$4,821.02", date: "2026-03-30 14:22", status: "completed" },
@@ -24,23 +26,27 @@ const TX_HISTORY = [
   { type: "Withdraw", asset: "BTC",  amount: "-0.01 BTC",   usd: "-$964.21",   date: "2026-03-25 20:55", status: "pending" },
 ];
 
-const NETWORKS: Record<string, string[]> = {
-  BTC:  ["Bitcoin (BTC)", "Lightning Network"],
-  ETH:  ["Ethereum (ERC20)", "Arbitrum", "Optimism"],
-  USDT: ["Ethereum (ERC20)", "Tron (TRC20)", "BNB Chain (BEP20)"],
-  SOL:  ["Solana"],
-  BNB:  ["BNB Chain (BEP20)"],
-  IQD:  ["Bank Transfer (Iraq)", "Cash (Baghdad)"],
-};
-
 const MOCK_ADDRESS = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq";
 
 type ModalType = "deposit" | "withdraw" | "transfer" | null;
 
 export default function WalletPage() {
   const { t, isRTL } = useLanguage();
+  const { assets } = usePalmXStore();
+
+  // Build wallet asset list from store (with mock balances)
+  const activeAssets = assets.filter((a) => a.status === "active");
+  const walletAssets = activeAssets.map((a) => ({
+    symbol:  a.symbol,
+    name:    a.name,
+    logo:    a.color,
+    balance: MOCK_BALANCES[a.symbol]?.balance ?? "0.00000000",
+    usd:     MOCK_BALANCES[a.symbol]?.usd     ?? "$0.00",
+    networks: a.networks,
+  }));
+
   const [modal, setModal] = useState<ModalType>(null);
-  const [selectedAsset, setSelectedAsset] = useState(ASSETS[0]);
+  const [selectedAsset, setSelectedAsset] = useState(walletAssets[0] ?? { symbol: "BTC", name: "Bitcoin", logo: "#f7931a", balance: "0", usd: "$0", networks: ["Bitcoin (BTC)"] });
   const [copied, setCopied] = useState(false);
   const [withdrawAddr, setWithdrawAddr] = useState("");
   const [withdrawAmount, setWithdrawAmount] = useState("");
@@ -49,9 +55,9 @@ export default function WalletPage() {
 
   const totalUSD = "$47,668.50";
 
-  function openModal(type: ModalType, asset = ASSETS[0]) {
+  function openModal(type: ModalType, asset = walletAssets[0]) {
     setSelectedAsset(asset);
-    setSelectedNetwork((NETWORKS[asset.symbol] ?? [""])[0]);
+    setSelectedNetwork((asset.networks ?? [""])[0]);
     setWithdrawAddr("");
     setWithdrawAmount("");
     setModal(type);
@@ -121,7 +127,7 @@ export default function WalletPage() {
               <span className="text-right" style={rtlFont}>{t.walletUsdValue}</span>
               <span className="text-right" style={rtlFont}>{t.walletActions}</span>
             </div>
-            {ASSETS.map((asset) => (
+            {walletAssets.map((asset) => (
               <div
                 key={asset.symbol}
                 className="grid grid-cols-[1fr_1fr_1fr_auto] gap-4 items-center px-6 py-4 border-b border-white/5 hover:bg-white/2 transition-colors last:border-0"
@@ -235,14 +241,14 @@ export default function WalletPage() {
                 <select
                   value={selectedAsset.symbol}
                   onChange={(e) => {
-                    const a = ASSETS.find((x) => x.symbol === e.target.value) ?? ASSETS[0];
+                    const a = walletAssets.find((x) => x.symbol === e.target.value) ?? walletAssets[0];
                     setSelectedAsset(a);
-                    setSelectedNetwork((NETWORKS[a.symbol] ?? [""])[0]);
+                    setSelectedNetwork((a.networks ?? [""])[0]);
                   }}
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#e2b700]/50 appearance-none"
                   style={rtlFont}
                 >
-                  {ASSETS.map((a) => (
+                  {walletAssets.map((a) => (
                     <option key={a.symbol} value={a.symbol} className="bg-[#1a1a1a]">
                       {a.symbol} — {a.name}
                     </option>
@@ -259,7 +265,7 @@ export default function WalletPage() {
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#e2b700]/50 appearance-none"
                   style={rtlFont}
                 >
-                  {(NETWORKS[selectedAsset.symbol] ?? []).map((n) => (
+                  {(selectedAsset.networks ?? []).map((n) => (
                     <option key={n} value={n} className="bg-[#1a1a1a]">{n}</option>
                   ))}
                 </select>
