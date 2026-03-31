@@ -131,6 +131,12 @@ export function OkxFooter() {
                 {t[key]}
               </Link>
             ))}
+            <Link
+              href="/admin/dashboard"
+              className="text-xs text-white/15 hover:text-white/40 transition-colors"
+            >
+              Admin
+            </Link>
           </div>
         </div>
       </div>

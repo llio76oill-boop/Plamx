@@ -13,6 +13,8 @@ import {
   Bot,
   LogOut,
   ChevronRight,
+  Menu,
+  X,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -29,6 +31,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router   = useRouter();
   const pathname = usePathname();
   const [loaded, setLoaded] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     const authed = localStorage.getItem("palmx-admin-auth") === "true";
@@ -38,6 +41,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       setLoaded(true);
     }
   }, [pathname, router]);
+
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [pathname]);
 
   // Login page: no sidebar
   if (pathname === "/admin/login") {
@@ -52,11 +59,23 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white flex">
+    <div className="min-h-screen bg-[#0a0a0a] text-white flex relative">
+      {/* Mobile overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/60 z-20 md:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-60 flex-shrink-0 bg-black border-r border-white/8 flex flex-col">
+      <aside
+        className={`fixed md:static inset-y-0 left-0 z-30 w-60 flex-shrink-0 bg-black border-r border-white/8 flex flex-col transition-transform duration-200 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        }`}
+      >
         {/* Logo */}
-        <div className="px-5 py-5 border-b border-white/8">
+        <div className="px-5 py-5 border-b border-white/8 flex items-center justify-between">
           <Link href="/admin/dashboard" className="flex items-center gap-2">
             <span className="text-[#e2b700] text-lg" aria-hidden="true">🌴</span>
             <span className="font-bold text-white">
@@ -64,6 +83,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <span className="text-white/40 text-xs font-normal ml-1.5">Admin</span>
             </span>
           </Link>
+          <button
+            className="md:hidden p-1 rounded-lg text-white/40 hover:text-white hover:bg-white/8"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
         {/* Navigation */}
@@ -112,6 +137,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* Content */}
       <main className="flex-1 overflow-auto min-h-screen">
+        {/* Mobile top bar */}
+        <div className="md:hidden flex items-center gap-3 px-4 h-14 bg-black border-b border-white/8 sticky top-0 z-10">
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/8"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <span className="text-[#e2b700] text-lg">🌴</span>
+          <span className="font-bold text-sm text-white">
+            Palm<span className="text-[#e2b700]">X</span>
+            <span className="text-white/40 text-xs font-normal ml-1.5">Admin</span>
+          </span>
+        </div>
         {children}
       </main>
     </div>

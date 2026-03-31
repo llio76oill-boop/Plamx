@@ -41,6 +41,7 @@ export function PalmXNavbar() {
         { label: t.navApi, href: "/dashboard" },
         { label: t.navAffiliate, href: "/affiliate" },
         { label: t.navLearn, href: "/" },
+        { label: "🛡 Admin Panel", href: "/admin/dashboard" },
       ],
     },
   ];
@@ -165,6 +166,13 @@ export function PalmXNavbar() {
               className="text-center py-3 text-sm font-semibold bg-[#e2b700] text-black rounded-lg"
             >
               {t.navSignup}
+            </Link>
+            <Link
+              href="/admin/dashboard"
+              className="text-center py-2 text-xs font-medium text-white/25 hover:text-[#e2b700] border border-white/8 rounded-lg transition-colors"
+              onClick={() => setMobileOpen(false)}
+            >
+              🛡 Admin Panel
             </Link>
           </div>
         </div>

@@ -56,11 +56,11 @@ export default function MarketsPage() {
           {/* Table */}
           <div className="bg-[#0a0a0a] border border-white/8 rounded-2xl overflow-hidden">
             {/* Table header */}
-            <div className="grid grid-cols-[2rem_1fr_1fr_1fr_1fr_7rem] gap-4 px-5 py-3 border-b border-white/8 text-xs font-semibold text-white/30 uppercase tracking-wider">
+            <div className="grid grid-cols-[1.5rem_1fr_1fr_5rem] sm:grid-cols-[2rem_1fr_1fr_1fr_6rem] md:grid-cols-[2rem_1fr_1fr_1fr_1fr_7rem] gap-2 sm:gap-4 px-4 sm:px-5 py-3 border-b border-white/8 text-xs font-semibold text-white/30 uppercase tracking-wider">
               <span>#</span>
               <span style={rtlFont}>{t.marketsColName}</span>
               <span className="text-right" style={rtlFont}>{t.marketsColPrice}</span>
-              <span className="text-right" style={rtlFont}>{t.marketsCol24h}</span>
+              <span className="hidden sm:block text-right" style={rtlFont}>{t.marketsCol24h}</span>
               <span className="hidden md:block text-right" style={rtlFont}>{t.marketsColVolume}</span>
               <span className="text-right" style={rtlFont}>{t.marketsColAction}</span>
             </div>
@@ -69,7 +69,7 @@ export default function MarketsPage() {
             {filtered.map((coin) => (
               <div
                 key={coin.symbol}
-                className="grid grid-cols-[2rem_1fr_1fr_1fr_1fr_7rem] gap-4 items-center px-5 py-4 border-b border-white/5 hover:bg-white/3 transition-colors last:border-0"
+                className="grid grid-cols-[1.5rem_1fr_1fr_5rem] sm:grid-cols-[2rem_1fr_1fr_1fr_6rem] md:grid-cols-[2rem_1fr_1fr_1fr_1fr_7rem] gap-2 sm:gap-4 items-center px-4 sm:px-5 py-3 sm:py-4 border-b border-white/5 hover:bg-white/3 transition-colors last:border-0"
               >
                 <span className="text-xs text-white/30 font-mono">{coin.rank}</span>
 
@@ -92,7 +92,7 @@ export default function MarketsPage() {
 
                 {/* 24h change */}
                 <div
-                  className={`text-right text-sm font-medium flex items-center justify-end gap-1 ${
+                  className={`hidden sm:flex text-right text-sm font-medium items-center justify-end gap-1 ${
                     coin.positive ? "text-[#0ecb81]" : "text-[#f6465d]"
                   }`}
                 >
