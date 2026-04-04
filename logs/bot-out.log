@@ -1,0 +1,13 @@
+2026-04-04 05:00:23: [dotenv@17.3.1] injecting env (12) from .env.local -- tip: ⚙️  write to custom object with { processEnv: myObject }
+2026-04-04 05:00:23: 🤖 PalmX Bot — جاري الاتصال بـ Telegram API...
+2026-04-04 05:00:23: ✅ البوت متصل: @plamxbot (PlamX)
+2026-04-04 05:00:24: ✅ Supabase متصل بنجاح
+2026-04-04 05:00:24: 📡 يستمع للرسائل... اضغط Ctrl+C للإيقاف
+2026-04-04 05:00:24: 
+2026-04-04 05:00:25: 📨 [٥:٠٠:٢٤ ص] @one4allnew: /start
+2026-04-04 05:01:18: [dotenv@17.3.1] injecting env (12) from .env.local -- tip: ⚙️  load multiple .env files with { path: ['.env.local', '.env'] }
+2026-04-04 05:01:18: 🤖 PalmX Bot — جاري الاتصال بـ Telegram API...
+2026-04-04 05:01:18: ✅ البوت متصل: @plamxbot (PlamX)
+2026-04-04 05:01:19: ✅ Supabase متصل بنجاح
+2026-04-04 05:01:19: 📡 يستمع للرسائل... اضغط Ctrl+C للإيقاف
+2026-04-04 05:01:19: 

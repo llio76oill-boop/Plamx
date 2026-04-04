@@ -1,0 +1,2 @@
+2026-04-04 05:00:25: DB upsertUser error: new row violates row-level security policy for table "bot_users"
+2026-04-04 05:00:25: DB updateUser error: Cannot coerce the result to a single JSON object
